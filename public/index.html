@@ -114,12 +114,17 @@
     const box = $("pros");
     box.replaceChildren();
     if (!pros) return;
+    if (pros.list.length && !pros.list.some((p) => p.available)) {
+      box.append(el("p", "None of the listed pros is taking calls right now. If it cannot wait, search Google Maps below.", { className: "big" }));
+    }
     for (const p of pros.list) {
       const row = el("div", "", { className: "pro" });
       const name = el("p", "", { dir: "auto" });
       name.append(link(p.name, p.url));
       row.append(name, el("p", `★ ${p.rating.toFixed(2)} · ${p.reviews} reviews`),
-        el("a", "Call " + p.phone, { href: "tel:" + p.phone.replace(/[^0-9]/g, ""), className: "call" }));
+        p.available
+          ? el("a", "Call " + p.phone, { href: "tel:" + p.phone.replace(/[^0-9]/g, ""), className: "call" })
+          : el("small", "Not taking calls now" + (p.backAt ? `. Back ${p.backAt}` : "")));
       box.append(row);
     }
     if (pros.list.length) box.append(el("small", "Ratings and numbers as published by pro.co.il. We have not vetted these businesses."));
