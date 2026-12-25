@@ -2,56 +2,26 @@
 
 Author: Alex Birman
 
-Live: https://guesty-test.aabirman.workers.dev
-
 ## Problem
 
-Landlords with 1-3 apartments lose money on repairs because of:
+Landlords with 1-3 apartments lose money on repairs because of slow answers (tenant brings his own pro and the landlord overpays), 4-6 messages to understand the problem, paying for things that are the tenant's or building committee's job, and repeat fixes without the right part or root cause.
 
-- slow answers: the tenant brings their own pro and the landlord overpays
-- 4-6 messages just to understand the problem
-- paying for things that are the tenant's or the building committee's job
-- repeated fixes that don't solve the cause
+## What I built and why
 
-## What it does
+A triage page: the landlord pastes the tenant's message and gets urgency with safety steps, who pays, a ready Hebrew reply to the tenant asking only for the missing info, which pro to call and what to bring, a fair price range, and nearby pros. I built it first because the biggest losses in the log came at the moment the message arrives.
 
-Pick the issue or paste the tenant's message (Hebrew or English). You get:
+## What I skipped
 
-1. How urgent it is, and what the tenant should do now
-2. Who pays: landlord, tenant, or building committee / neighbor
-3. A ready reply to the tenant in Hebrew
-4. Which pro to call, what they should bring, and rated pros with phone numbers
-5. A price range to check the quote
-6. Root cause advice if it happened before
+Vetted contractor network, tenant-side intake link, lease upload, repair history per apartment.
 
-## How it works
+## Where it still fails
 
-- Cloudflare Worker and one static page (`public/index.html`)
-- Claude returns strict JSON, and the server validates it. If that fails, you see an error, not a guess.
-- Limits: 2000 characters per message, 30 requests per hour per IP
-- Legal deadlines follow section 25H of the Rental and Loan Law ([2017 gazette](https://fs.knesset.gov.il/20/law/20_lsr_389390.pdf))
-- Prices and pro listings come from pro.co.il
+Prices are estimates, responsibility assumes a standard lease, the pro list is not vetted, and it can't reach a landlord who is asleep or abroad.
 
-## Where it fails
+## Next 3 steps
 
-- You still have to see the tenant's message
-- Price ranges are rough. Appliances and air conditioning have no reference price.
-- Pros are listed for 8 cities only, and we have not vetted them
-- Outside working hours, no listed pro may be available
-- "Who pays" assumes a standard lease. It is not legal advice.
+1. Tenant link with emergency escalation
+2. Repair history per apartment to catch repeat issues
+3. Vetted pros with agreed prices
 
-## Left out
-
-WhatsApp, auto-replies, accounts, history, reading your lease, booking.
-
-## Run locally
-
-```bash
-npm install
-```
-
-```bash
-npm run dev
-```
-
-Put `ANTHROPIC_API_KEY` in `.dev.vars`. For production, set it as a secret on the Worker. A push to `main` deploys.
+Started from my empty template (deploy wiring only, no product code).
