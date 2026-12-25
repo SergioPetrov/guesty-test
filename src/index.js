@@ -48,8 +48,8 @@ export default {
       });
       if (response.stop_reason !== "end_turn") throw new Error(`stop_reason ${response.stop_reason}`);
       const result = JSON.parse(response.content.findLast((b) => b.type === "text")?.text);
+      if (result?.is_repair === false) return fail(422, "This does not look like a repair message.");
       if (!isValid(result, happenedBefore)) throw new Error("validation failed");
-      if (!result.is_repair) return fail(422, "This does not look like a repair message.");
       return Response.json(result);
     } catch (err) {
       console.error("triage failed:", err.status ?? "", err.message);

@@ -1,11 +1,161 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Test 3</title>
-  </head>
-  <body>
-    <h1>Test 3</h1>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair triage for landlords</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #16181d; }
+  main { max-width: 34rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.35rem; margin: .25rem 0; }
+  h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #5a6070; margin: 0 0 .35rem; }
+  p { margin: .25rem 0; }
+  textarea { width: 100%; min-height: 7rem; padding: .75rem; font: inherit; border: 1px solid #c5cad3; border-radius: 10px; }
+  button { font: inherit; border-radius: 10px; border: 1px solid #c5cad3; background: #fff; padding: .5rem .75rem; cursor: pointer; }
+  button.primary { width: 100%; background: #1a56db; border-color: #1a56db; color: #fff; font-weight: 600; padding: .8rem; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .examples { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  label.check { display: flex; gap: .5rem; align-items: center; margin: .6rem 0; }
+  .card { background: #fff; border-radius: 12px; padding: .9rem; margin-top: .75rem; }
+  .urgency { color: #fff; font-weight: 600; }
+  .urgency h2 { color: inherit; font-size: 1.15rem; }
+  .emergency { background: #b91c1c; }
+  .h24 { background: #b45309; }
+  .can_wait { background: #15803d; }
+  .big { font-size: 1.2rem; font-weight: 700; }
+  #reply { white-space: pre-wrap; background: #eef6ee; border-radius: 8px; padding: .75rem; margin-bottom: .5rem; }
+  #error { background: #fdecec; color: #8a1c1c; }
+  small { color: #5a6070; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tenant says something broke?</h1>
+  <p>Paste the message. Get urgency, who pays, a reply in Hebrew, which pro, and a fair price.</p>
+
+  <div class="examples" id="examples"></div>
+  <form id="form">
+    <textarea id="message" dir="auto" maxlength="2000" required placeholder="Paste the tenant's message (Hebrew or English)"></textarea>
+    <label class="check"><input type="checkbox" id="before"> This happened before</label>
+    <button class="primary" id="go">Check</button>
+  </form>
+
+  <div class="card" id="error" role="alert" hidden></div>
+
+  <section id="result" aria-live="polite" hidden>
+    <div class="card urgency" id="urgencyCard">
+      <h2 id="urgency"></h2>
+      <p id="action" dir="auto"></p>
+    </div>
+    <div class="card">
+      <h2>Who pays</h2>
+      <p class="big" id="payer"></p>
+      <p id="reason" dir="auto"></p>
+    </div>
+    <div class="card">
+      <h2>Reply to tenant</h2>
+      <div id="reply" dir="rtl" lang="he"></div>
+      <button type="button" id="copy">Copy reply</button>
+    </div>
+    <div class="card">
+      <h2>Who to call</h2>
+      <p class="big" id="pro"></p>
+      <ul id="bring"></ul>
+    </div>
+    <div class="card">
+      <h2>Fair price</h2>
+      <p class="big" id="price"></p>
+      <p id="priceNote" dir="auto"></p>
+    </div>
+    <div class="card" id="rootCard">
+      <h2>Fix the root cause</h2>
+      <p id="root" dir="auto"></p>
+    </div>
+    <p><small>AI estimate, not legal or professional advice. Check your lease and confirm the price with the pro. Danger to life: 101 / 102.</small></p>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const EXAMPLES = [
+    ["Ceiling leak, 23:10", "Water is coming through the ceiling from the neighbor upstairs!! (sent at 23:10)"],
+    ["Burned bulb", "The bathroom light bulb burned out. Can you send someone?"],
+    ["Oven doesn't heat", "התנור לא עובד. הוא נדלק אבל לא מתחמם."],
+  ];
+  const URGENCY = { emergency: ["Emergency now", "emergency"], "24h": ["Handle within 24h", "h24"], can_wait: ["Can wait", "can_wait"] };
+  const PAYER = { landlord: "You (landlord)", tenant: "Tenant", building_committee: "Building committee / neighbor" };
+
+  for (const [label, text] of EXAMPLES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = () => {
+      $("message").value = text;
+      $("before").checked = false;
+      $("result").hidden = $("error").hidden = true;
+    };
+    $("examples").append(b);
+  }
+
+  function show(r) {
+    const [label, cls] = URGENCY[r.urgency];
+    $("urgency").textContent = label;
+    $("urgencyCard").className = "card urgency " + cls;
+    $("action").textContent = r.tenant_action;
+    $("payer").textContent = PAYER[r.payer];
+    $("reason").textContent = r.payer_reason;
+    $("reply").textContent = r.reply_he;
+    $("copy").textContent = "Copy reply";
+    $("pro").textContent = r.pro.needed ? r.pro.type : "No visit needed: " + r.pro.type;
+    $("bring").replaceChildren(...r.pro.bring.map((item) => {
+      const li = document.createElement("li");
+      li.dir = "auto";
+      li.textContent = item;
+      return li;
+    }));
+    $("price").textContent = r.price_high === 0 ? "You should not pay for this"
+      : "₪" + r.price_low.toLocaleString("en") + " – ₪" + r.price_high.toLocaleString("en");
+    $("priceNote").textContent = r.price_note;
+    $("rootCard").hidden = !r.root_cause;
+    $("root").textContent = r.root_cause;
+    $("result").hidden = false;
+    $("result").scrollIntoView({ behavior: "smooth" });
+  }
+
+  $("form").onsubmit = async (e) => {
+    e.preventDefault();
+    $("result").hidden = $("error").hidden = true;
+    $("go").disabled = true;
+    $("go").textContent = "Checking…";
+    try {
+      const res = await fetch("/api/triage", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ message: $("message").value, happenedBefore: $("before").checked }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      show(data);
+    } catch (err) {
+      $("error").textContent = err instanceof SyntaxError || err instanceof TypeError
+        ? "Connection problem. Try again. If it is urgent, call a professional now."
+        : err.message;
+      $("error").hidden = false;
+    } finally {
+      $("go").disabled = false;
+      $("go").textContent = "Check";
+    }
+  };
+
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("reply").textContent);
+      $("copy").textContent = "Copied ✓";
+    } catch {
+      getSelection().selectAllChildren($("reply"));
+      $("copy").textContent = "Selected, copy it manually";
+    }
+  };
+</script>
+</body>
 </html>
