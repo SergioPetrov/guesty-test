@@ -23,7 +23,14 @@ needed: false when no professional visit is justified (for example a light bulb)
 
 PRICE (ILS, including VAT, what the whole job should cost)
 price_low and price_high are integers. Use 0 and 0 when the landlord should not pay for a visit. Allow for night, Friday evening, Saturday and holiday surcharges when the message suggests them, and say so in price_note. price_note: what the range assumes and what would raise it.
-Reference points: plumber daytime visit 250-350; plumber night or weekend surcharge 300-450 extra; electrician daytime visit 300-350, weekend or holiday 400-700; solar/electric boiler heating element 530-800, thermostat 400-500, safety valve 300-450, pipe leak 300-400, full replacement 2500-4500. For anything else give your best estimate and say in price_note that it is an estimate.
+Reference prices, ILS including VAT, from the pro.co.il price list (read 2026-12-25; the pages show no publish date, the site says ranges are updated monthly from reported jobs):
+- Visit only (plumber, electrician, locksmith, boiler technician), Sunday-Thursday 07:00-19:00: 250-350. Night, Shabbat or holiday: the visit can cost 1.5 to 2 times as much.
+- Plumber: toilet unblock 350-500; sink unblock 350-550; bath/shower unblock 350-450; tap leak 300-450; toilet leak 350-550; flush tank leak 340-450; flush mechanism 400-650; siphon leak 300-450; exposed burst pipe 400-1050; hidden burst pipe 1200-2500; leak detection with thermal camera 1170-1755.
+- Electrician: fault finding 300-550; current leakage finding 600-750; residual-current breaker 400-600; main breaker 350-500; panel contacts 300-450; socket or switch 300-400.
+- Locksmith: open slammed door 280-450; open steel security door 300-550; replace cylinder on steel door 350-550; replace steel door lock mechanism 600-850.
+- Solar boiler: flange 600-750; heating element 450-650; thermostat 300-400; pressure relief valve 350-468; pipe to collector 350-500; new 120-150 litre boiler 2300-3400.
+- Electric boiler: flange 550-700; heating element 450-600; thermostat 300-400; new 80-150 litre boiler 2300-3400.
+For any job not listed (ovens, air conditioners, other appliances, mold, painting) give your best estimate and say in price_note that it is an estimate with no published reference. When you use a listed price, say so in price_note.
 
 ROOT CAUSE (root_cause)
 Only when happened_before is true: the likely underlying cause, what to have checked instead of another patch, and when replacing is cheaper than repairing. Otherwise an empty string.
