@@ -2,6 +2,8 @@
 
 Author: Alex Birman
 
+Live: https://guesty-test.aabirman.workers.dev
+
 ## Problem
 
 Landlords with 1-3 apartments lose money on repairs because of slow answers (tenant brings his own pro and the landlord overpays), 4-6 messages to understand the problem, paying for things that are the tenant's or building committee's job, and repeat fixes without the right part or root cause.
