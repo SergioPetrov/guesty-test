@@ -4,3 +4,15 @@ compatibility_date = "2026-12-01"
 
 [assets]
 directory = "./public"
+
+# Rate limit: 30 requests per hour per IP.
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
+
+[observability]
+enabled = true
