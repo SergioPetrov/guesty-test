@@ -114,7 +114,7 @@
       li.textContent = item;
       return li;
     }));
-    $("price").textContent = r.price_high === 0 ? "You should not pay for this"
+    $("price").textContent = r.price_high === 0 ? "No visit needed"
       : "₪" + r.price_low.toLocaleString("en") + " – ₪" + r.price_high.toLocaleString("en");
     $("priceNote").textContent = r.price_note;
     $("rootCard").hidden = !r.root_cause;
@@ -134,12 +134,14 @@
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ message: $("message").value, happenedBefore: $("before").checked }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        throw new Error(data?.error ?? `Server error (${res.status}). Try again. If it is urgent, call a professional now.`);
+      }
       show(data);
     } catch (err) {
-      $("error").textContent = err instanceof SyntaxError || err instanceof TypeError
-        ? "Connection problem. Try again. If it is urgent, call a professional now."
+      $("error").textContent = err instanceof TypeError
+        ? "Connection problem (" + err.message + "). Try again. If it is urgent, call a professional now."
         : err.message;
       $("error").hidden = false;
     } finally {

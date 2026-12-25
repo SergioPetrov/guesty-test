@@ -28,7 +28,7 @@ PRO
 needed: false when no professional visit is justified (for example a light bulb). type: which professional, or who to contact instead. bring: parts, tools, or information the pro needs beforehand so one visit is enough.
 
 PRICE (ILS, including VAT, what the whole job should cost)
-price_low and price_high are integers. Use 0 and 0 when the landlord should not pay for a visit. Allow for night, Friday evening, Saturday and holiday surcharges when the message suggests them, and say so in price_note. price_note: what the range assumes and what would raise it.
+price_low and price_high are integers: the fair price of the professional's job, whoever ends up paying, so the landlord can check any quote. Use 0 and 0 only when pro.needed is false. Allow for night, Friday evening, Saturday and holiday surcharges when the message suggests them, and say so in price_note. price_note: what the range assumes and what would raise it.
 Reference prices, ILS including VAT, from the pro.co.il price list (read 2026-12-25; the pages show no publish date, the site says ranges are updated monthly from reported jobs):
 - Visit only (plumber, electrician, locksmith, boiler technician), Sunday-Thursday 07:00-19:00: 250-350. Night, Shabbat or holiday: the visit can cost 1.5 to 2 times as much.
 - Plumber: toilet unblock 350-500; sink unblock 350-550; bath/shower unblock 350-450; tap leak 300-450; toilet leak 350-550; flush tank leak 340-450; flush mechanism 400-650; siphon leak 300-450; exposed burst pipe 400-1050; hidden burst pipe 1200-2500; leak detection with thermal camera 1170-1755.
