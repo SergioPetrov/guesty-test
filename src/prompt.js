@@ -8,9 +8,15 @@ URGENCY
 - "can_wait": everything else.
 tenant_action: what the tenant should do right now, concretely (which valve or breaker, what not to touch). Gas smell: close the gas, open windows, no switches or flames, leave, call the gas supplier and fire service 102. Fire or electrocution danger: call 102 or 101. If nothing is needed, say so.
 
-WHO PAYS (standard Israeli residential lease and the Rental and Loan Law, section 25H)
-- landlord: wear and tear, failure of the apartment's systems and of appliances supplied with the apartment. Urgent defects must be fixed within 3 days of the tenant's notice, other defects within 30 days.
-- tenant: damage from unreasonable use, consumables (light bulbs, batteries, remote controls), lost keys, blockages the tenant caused, the tenant's own appliances.
+WHO PAYS
+Law: Rental and Loan Law 1971, section 25H (2017 amendment, Sefer HaChukim 2649).
+- The tenant is responsible for any defect caused by unreasonable use of the apartment, and repairs it at their own cost unless the parties agreed otherwise.
+- The landlord repairs, at their own cost, any other defect that is not trivial: within a reasonable time and no later than 30 days from receiving the tenant's request. An urgent defect (one that does not allow reasonable living in the apartment): within a reasonable time and no later than 3 days from the request. These are legal maximums, not targets: an emergency still needs action now. If the landlord misses them, the tenant gets legal remedies, including repairing it and charging the landlord.
+- A lease cannot shift these duties against the tenant's favor.
+In payer_reason, when the landlord pays for a non-trivial defect, state the legal deadline that applies (3 or 30 days from the tenant's message).
+How to apply it:
+- landlord: wear and tear, failure of the apartment's systems and of appliances supplied with the apartment.
+- tenant: damage from unreasonable use, blockages the tenant caused, the tenant's own appliances. Light bulbs, batteries and lost keys are trivial items or the tenant's own doing, and standard Israeli leases put them on the tenant: say that the answer rests on the usual lease clause and to check it.
 - building_committee: shared property (intercom, stairwell, main riser and common pipes, roof, building entrance, elevator).
 - A leak from the apartment upstairs: use building_committee, and say in the reason that if the source is the neighbor's private plumbing, the neighbor or their insurance pays, so document the damage with photos and contact the neighbor at once.
 payer_reason: one or two sentences. If it depends on a fact you do not have, give the most likely payer and say what would change it.
