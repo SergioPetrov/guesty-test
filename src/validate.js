@@ -1,3 +1,5 @@
+import { CATEGORIES } from "./pros.js";
+
 const filled = (v) => typeof v === "string" && v.trim().length > 0;
 
 // Returns true only for an answer that is complete enough to show a landlord.
@@ -11,6 +13,8 @@ export function isValid(r, happenedBefore) {
     /[\u0590-\u05FF]/.test(r.reply_he) &&
     typeof r.pro?.needed === "boolean" &&
     filled(r.pro.type) &&
+    CATEGORIES.includes(r.pro.category) &&
+    filled(r.pro.search_he) &&
     Array.isArray(r.pro.bring) &&
     r.pro.bring.every(filled) &&
     Number.isInteger(r.price_low) &&

@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM, SCHEMA } from "./prompt.js";
 import { isValid } from "./validate.js";
+import { findPros } from "./pros.js";
+import { CITIES, ISSUES, WHEN } from "./options.js";
 
 export { RateLimiter } from "./ratelimit.js";
 
@@ -18,7 +20,11 @@ export default {
 
     const body = await request.json().catch(() => null);
     const message = typeof body?.message === "string" ? body.message.trim() : "";
-    if (!message) return fail(400, "Paste the tenant's message first.");
+    const pick = (list, key) => (typeof key === "string" && Object.hasOwn(list, key) ? key : null);
+    const city = pick(CITIES, body?.city);
+    const issue = pick(ISSUES, body?.issue);
+    const when = pick(WHEN, body?.when);
+    if (!message && !issue) return fail(400, "Choose the type of issue or paste the tenant's message.");
     if (message.length > MAX_CHARS) return fail(400, `The message is over ${MAX_CHARS} characters.`);
     const happenedBefore = body.happenedBefore === true;
 
@@ -43,14 +49,22 @@ export default {
         output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
         messages: [{
           role: "user",
-          content: `Time now in Israel: ${now}\nhappened_before: ${happenedBefore}\n<tenant_message>\n${message}\n</tenant_message>`,
+          content: [
+            `Time now in Israel: ${now}`,
+            `happened_before: ${happenedBefore}`,
+            issue && `issue type: ${ISSUES[issue]}`,
+            when && `it happened: ${WHEN[when]}`,
+            city && `city: ${city}`,
+            message ? `<tenant_message>\n${message}\n</tenant_message>` : "No tenant message was given.",
+          ].filter(Boolean).join("\n"),
         }],
       });
       if (response.stop_reason !== "end_turn") throw new Error(`stop_reason ${response.stop_reason}`);
       const result = JSON.parse(response.content.findLast((b) => b.type === "text")?.text);
       if (result?.is_repair === false) return fail(422, "This does not look like a repair message.");
       if (!isValid(result, happenedBefore)) throw new Error("validation failed");
-      return Response.json(result);
+      const pros = result.pro.needed ? await findPros(result.pro.category, city, result.pro.search_he) : null;
+      return Response.json({ ...result, pros });
     } catch (err) {
       console.error("triage failed:", err.status ?? "", err.message);
       return fail(502, NO_ANSWER);

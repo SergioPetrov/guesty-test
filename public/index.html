@@ -27,16 +27,26 @@
   #reply { white-space: pre-wrap; background: #eef6ee; border-radius: 8px; padding: .75rem; margin-bottom: .5rem; }
   #error { background: #fdecec; color: #8a1c1c; }
   small { color: #5a6070; }
+  .selects { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); margin-bottom: .5rem; }
+  select { width: 100%; font: inherit; padding: .65rem; border: 1px solid #c5cad3; border-radius: 10px; background: #fff; }
+  .selects label { font-size: .8rem; color: #5a6070; }
+  .pro { border-top: 1px solid #e3e6eb; padding: .6rem 0; }
+  .call { display: inline-block; padding: .55rem .8rem; margin-top: .25rem; border-radius: 10px; background: #15803d; color: #fff; text-decoration: none; font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
   <h1>Tenant says something broke?</h1>
-  <p>Paste the message. Get urgency, who pays, a reply in Hebrew, which pro, and a fair price.</p>
+  <p>Pick the issue or paste the message. Get urgency, who pays, a reply in Hebrew, which pro, and a fair price.</p>
 
   <div class="examples" id="examples"></div>
   <form id="form">
-    <textarea id="message" dir="auto" maxlength="2000" required placeholder="Paste the tenant's message (Hebrew or English)"></textarea>
+    <div class="selects">
+      <label>City<select id="city"><option value="">Choose…</option></select></label>
+      <label>Type of issue<select id="issue"><option value="">Choose…</option></select></label>
+      <label>When it happened<select id="when"><option value="">Choose…</option></select></label>
+    </div>
+    <textarea id="message" dir="auto" maxlength="2000" placeholder="Optional if you chose an issue: paste the tenant's message (Hebrew or English)"></textarea>
     <label class="check"><input type="checkbox" id="before"> This happened before</label>
     <button class="primary" id="go">Check</button>
   </form>
@@ -62,6 +72,7 @@
       <h2>Who to call</h2>
       <p class="big" id="pro"></p>
       <ul id="bring"></ul>
+      <div id="pros"></div>
     </div>
     <div class="card">
       <h2>Fair price</h2>
@@ -79,20 +90,58 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const EXAMPLES = [
-    ["Ceiling leak, 23:10", "Water is coming through the ceiling from the neighbor upstairs!! (sent at 23:10)"],
-    ["Burned bulb", "The bathroom light bulb burned out. Can you send someone?"],
-    ["Oven doesn't heat", "התנור לא עובד. הוא נדלק אבל לא מתחמם."],
+    ["Ceiling leak, 23:10", "Water is coming through the ceiling from the neighbor upstairs!! (sent at 23:10)", "leak"],
+    ["Burned bulb", "The bathroom light bulb burned out. Can you send someone?", "bulb"],
+    ["Oven doesn't heat", "התנור לא עובד. הוא נדלק אבל לא מתחמם.", "appliance"],
   ];
+  const SELECTS = {
+    city: { "tel-aviv": "Tel Aviv", jerusalem: "Jerusalem", haifa: "Haifa", "beer-sheva": "Beer Sheva", "rishon-lezion": "Rishon LeZion", netanya: "Netanya", "petah-tikva": "Petah Tikva", ashdod: "Ashdod" },
+    issue: { leak: "Water leak", clog: "Blocked drain or toilet", hot_water: "No hot water / boiler", electricity: "Electricity", ac: "Air conditioner", appliance: "Appliance", door: "Door, lock or key", mold: "Mold or damp", building: "Intercom / shared building", bulb: "Light bulb", gas: "Gas smell", other: "Other" },
+    when: { now: "Right now", today: "Earlier today", yesterday: "Yesterday", days: "A few days ago", week: "A week or more" },
+  };
+  for (const [id, options] of Object.entries(SELECTS)) {
+    for (const [value, label] of Object.entries(options)) $(id).add(new Option(label, value));
+  }
+
+  function el(tag, text, props = {}) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.textContent = text;
+    return node;
+  }
+  const link = (text, href, className = "") => el("a", text, { href, className, target: "_blank", rel: "noopener" });
+
+  function showPros(pros) {
+    const box = $("pros");
+    box.replaceChildren();
+    if (!pros) return;
+    for (const p of pros.list) {
+      const row = el("div", "", { className: "pro" });
+      const name = el("p", "", { dir: "auto" });
+      name.append(link(p.name, p.url));
+      row.append(name, el("p", `★ ${p.rating.toFixed(2)} · ${p.reviews} reviews`),
+        el("a", "Call " + p.phone, { href: "tel:" + p.phone.replace(/[^0-9]/g, ""), className: "call" }));
+      box.append(row);
+    }
+    if (pros.list.length) box.append(el("small", "Ratings and numbers as published by pro.co.il. We have not vetted these businesses."));
+    else if (!$("city").value) box.append(el("small", "Choose a city to see rated pros with phone numbers."));
+    const links = el("p", "");
+    links.append(link("Search on Google Maps", pros.maps));
+    if (pros.directory) links.append(" · ", link("More on pro.co.il", pros.directory));
+    box.append(links);
+  }
+
   const URGENCY = { emergency: ["Emergency now", "emergency"], "24h": ["Handle within 24h", "h24"], can_wait: ["Can wait", "can_wait"] };
   const PAYER = { landlord: "You (landlord)", tenant: "Tenant", building_committee: "Building committee / neighbor" };
 
-  for (const [label, text] of EXAMPLES) {
+  for (const [label, text, issue] of EXAMPLES) {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = label;
     b.onclick = () => {
       $("message").value = text;
       $("before").checked = false;
+      $("issue").value = issue;
+      $("when").value = "";
       $("result").hidden = $("error").hidden = true;
     };
     $("examples").append(b);
@@ -114,6 +163,7 @@
       li.textContent = item;
       return li;
     }));
+    showPros(r.pros);
     $("price").textContent = r.price_high === 0 ? "No visit needed"
       : "₪" + r.price_low.toLocaleString("en") + " – ₪" + r.price_high.toLocaleString("en");
     $("priceNote").textContent = r.price_note;
@@ -129,11 +179,16 @@
     $("go").disabled = true;
     $("go").textContent = "Checking…";
     try {
-      const res = await fetch("/api/triage", {
+      const send = () => fetch("/api/triage", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message: $("message").value, happenedBefore: $("before").checked }),
+        body: JSON.stringify({
+          message: $("message").value, happenedBefore: $("before").checked,
+          city: $("city").value, issue: $("issue").value, when: $("when").value,
+        }),
       });
+      // A dropped connection gets one automatic retry.
+      const res = await send().catch(() => new Promise((r) => setTimeout(r, 1500)).then(send));
       const data = await res.json().catch(() => null);
       if (!res.ok || !data) {
         throw new Error(data?.error ?? `Server error (${res.status}). Try again. If it is urgent, call a professional now.`);
